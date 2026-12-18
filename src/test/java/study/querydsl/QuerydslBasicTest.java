@@ -225,4 +225,41 @@ public class QuerydslBasicTest {
         assertThat(teamB.get(team.name)).isEqualTo("teamB");
         assertThat(teamB.get(member.age.avg())).isEqualTo(35);  //(30 + 40) / 2
     }
+
+    /**
+     * 팀 A에 소속된 모든 회원
+     */
+    @Test
+    public void join() {
+        List<Member> result = queryFactory
+                .selectFrom(member)
+                .join(member.team, team) //두번째 팀은 Q.Team을 말하는거임. 기본 join은 inner join
+                .where(team.name.eq("teamA"))
+                .fetch();
+
+        assertThat(result)
+                .extracting("username")
+                .containsExactly("member1", "member2");
+    }
+
+    /**
+     * 세타 조인 - 연관관계가 없어도 조인 가능
+     * 회원의 이름이 팀 이름과 같은 회원 조회
+     */
+     @Test
+    public void theta_join() {
+         em.persist(new Member("teamA"));
+         em.persist(new Member("teamB"));
+         em.persist(new Member("teamC"));
+
+         List<Member> result = queryFactory
+                 .select(member)
+                 .from(member, team) //원래는 멤버와 연관관계에 있는 팀을 조인하기 위해 member.team을 했지만 지금은 연관관계 없이도 조인하기 위해 그냥 두개를 나열함.
+                 .where(member.username.eq(team.name))
+                 .fetch();
+
+         assertThat(result)
+                 .extracting("username")
+                 .containsExactly("teamA", "teamB");
+     }
 }
