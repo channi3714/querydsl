@@ -624,4 +624,5 @@ public class QuerydslBasicTest {
                 .where(builder)
                 .fetch();
     }
+
 }
