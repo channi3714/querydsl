@@ -2,15 +2,18 @@ package study.querydsl.repository;
 
 import com.querydsl.core.QueryResults;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.support.PageableExecutionUtils;
 import study.querydsl.dto.MemberSearchCondition;
 import study.querydsl.dto.MemberTeamDto;
 import study.querydsl.dto.QMemberTeamDto;
+import study.querydsl.entity.Member;
 
 import java.util.List;
 
@@ -101,7 +104,8 @@ public class MemberRepositoryImpl implements MemberRepositoryCustom {
                 .fetch();
 
         //total count용 쿼리 -> 왜 분리하냐? 카운트쿼리는 단순할때도 있는데 조인이 막 복잡하게 얽혀서 되어야 하는 상황이면 카운트 쿼리만 단순하게 분리하는것.
-        long total = queryFactory
+//        long total = queryFactory
+        JPAQuery<Member> countQuery = queryFactory
                 .select(member)
                 .from(member)
                 .leftJoin(member.team, team)
@@ -110,10 +114,12 @@ public class MemberRepositoryImpl implements MemberRepositoryCustom {
                         teamNameEq(condition.getTeamName()),
                         ageGoe(condition.getAgeGoe()),
                         ageLoe(condition.getAgeLoe())
-                )
-                .fetchCount();
+                );
+//                .fetchCount();
 
-        return new PageImpl<>(content, pageable, total);
+        //마지막 파라미터가 함수임. fetchCount를 하기 전에는 쿼리가 안날아감. -> content랑 pageable을 보고 카운트를 날릴 만한 상황인지(콘텐츠 사이즈가 충분한지, 마지막 페이지인지) 판단한 후에 함수 실행(카운트 쿼리 날림).
+        return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchCount); // () -> countQuery.fetchCount();
+//        return new PageImpl<>(content, pageable, total);
     }
 
 
