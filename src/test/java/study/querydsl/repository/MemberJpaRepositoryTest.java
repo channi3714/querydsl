@@ -67,9 +67,9 @@ class MemberJpaRepositoryTest {
 
         assertThat(result).extracting("username").containsExactly("member4");
 
-        for (MemberTeamDto memberTeamDto : result) {
-            System.out.println("memberTeamDto = " + memberTeamDto.getUsername());
-        }
+//        for (MemberTeamDto memberTeamDto : result) {
+//            System.out.println("memberTeamDto = " + memberTeamDto.getUsername());
+//        }
     }
 
 }
